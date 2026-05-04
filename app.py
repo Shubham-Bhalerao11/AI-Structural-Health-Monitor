@@ -4,7 +4,7 @@ import joblib
 import os
 
 # Set page config
-st.set_page_config(page_title="SHM Dashboard", page_icon="", layout="centered")
+st.set_page_config(page_title="SHM Dashboard", page_icon="", layout="wide")
 
 # Load the retrained model
 @st.cache_resource
@@ -27,6 +27,38 @@ st.sidebar.header("Testing Control")
 st.sidebar.write("Simulate a load to verify against FEA screenshots.")
 
 test_load = st.sidebar.slider("Applied Load (N)", 0, 8000, 1000, step=500)
+
+# Determine if load is low or high (threshold at 4000 N)
+is_high_load = test_load >= 4000
+
+# Create columns to put the image next to an explanation
+col_img, col_text = st.columns([1.5, 1])
+
+with col_img:
+    if is_high_load:
+        # Show high load failure case image
+        failure_path = os.path.join(os.path.dirname(__file__), "assets", "failure_plot.png")
+        if os.path.exists(failure_path):
+            st.image(failure_path, caption="High Load Case (Failure)", width="stretch")
+        else:
+            st.info("💡 Failure case image not found")
+    else:
+        # Show low load normal case image
+        normal_path = os.path.join(os.path.dirname(__file__), "assets", "normal_plot.jpg.png")
+        if os.path.exists(normal_path):
+            st.image(normal_path, caption="Low Load Case", width="stretch")
+        else:
+            st.info("💡 Normal case image not found")
+
+with col_text:
+    st.markdown("""
+    **Model Parameters:**
+    * **Material:** AISI 1020 Steel
+    * **Yield Strength:** 351.5 MPa
+    * **Geometry:** 200x40x20mm Cantilever
+    * **Stress Raiser:** 10mm Through-hole
+    """)
+st.markdown("---")
 
 # Calculate virtual physical sensors
 s1 = test_load * 77600 * 0.85
